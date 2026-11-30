@@ -15,3 +15,16 @@ async function getGifs() {
     console.log(images);
   }
 }
+ getGifs();
+
+ const gifContainer = document.querySelector("#gif-container");
+const fetchButton = document.querySelector("#fetch-gif-btn");
+
+fetchButton.addEventListener("click", async () => {
+    if (images.length === 0) {
+    await getGifs();
+  }
+  or (const url of images) {
+    gifContainer.innerHTML += `<img src="${url}" class="col-3 mb-3" alt="GIF">`;
+  }
+});
