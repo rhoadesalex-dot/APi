@@ -1,30 +1,60 @@
 console.log("script.js loaded");
 
-const endpoint =
-  "https://api.giphy.com/v1/gifs/search?api_key=jI7uS0h9VkpgpaxheLiZHxWJzTYDSpTj&q=happy&limit=25&offset=0&rating=g&lang=en&bundle=messaging_non_clips";
-
-let images = [];
-
-async function getGifs() {
-  try {
-    const response = await fetch(API_URL);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const json = await response.json();
-    images = json.data.map((gif) => gif.images.original.url);
-
-    console.log(images);
-  }
-}
- getGifs();
-
- const gifContainer = document.querySelector("#gif-container");
+const API_KEY = "jI7uS0h9VkpgpaxheLiZHxWJzTYDSpTj";
+const gifContainer = document.querySelector("#gif-container");
+const searchInput = document.querySelector("#search-input");
 const fetchButton = document.querySelector("#fetch-gif-btn");
 
-fetchButton.addEventListener("click", async () => {
-    if (images.length === 0) {
-    await getGifs();
+function buildUrl(query) {
+  const params = new URLSearchParams({
+    api_key: API_KEY,
+    q: query,
+    limit: 25,
+    offset: 0,
+    rating: "g",
+    lang: "en",
+    bundle: "messaging_non_clips",
+  });
+  return `https://api.giphy.com/v1/gifs/search?${params}`;
+}
+
+async function getGifs(query = "happy") {
+  try {
+    const response = await fetch(buildUrl(query));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const json = await response.json();
+    return json.data.map((gif) => gif.images.original.url);
+  } catch (error) {
+    console.error("Failed to fetch GIFs:", error);
+    return [];
   }
-  or (const url of images) {
-    gifContainer.innerHTML += `<img src="${url}" class="col-3 mb-3" alt="GIF">`;
+}
+
+function renderGifs(images) {
+  gifContainer.innerHTML = "";
+  for (const url of images) {
+    const img = document.createElement("img");
+    img.src = url;
+    img.className = "col-3 mb-3";
+    img.alt = "GIF";
+    gifContainer.appendChild(img);
   }
+}
+
+async function search() {
+  const query = searchInput.value.trim() || "happy";
+  const images = await getGifs(query);
+  console.log(images);
+  renderGifs(images);
+}
+
+
+search();
+
+
+fetchButton.addEventListener("click", search);
+
+
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") search();
 });
